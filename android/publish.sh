@@ -8,9 +8,18 @@ readonly expected_cert='0a5df54f409b1e97248748085db049d1cb7ef9d288b615f1aca6c977
 readonly expected_package='io.papertigerstudio.tigersurf.offline'
 temp=$(mktemp -d)
 trap 'rm -rf "$temp"' EXIT
-status=$(curl --silent --show-error --location --proto '=https' --proto-redir '=https' --max-time 30 --max-filesize 65536 --output "$temp/source.json" --write-out '%{http_code}' "$source_manifest") || exit 1
-if [ "$status" = 404 ]; then echo 'Waiting for the current WordPress plugin to expose its signed Android release manifest.'; exit 0; fi
-if [ "$status" != 200 ]; then echo "Source status: $status"; exit 1; fi
+seed=0
+if [ ! -f android/latest.json ] && [ -f android/seed.json ] && [ -f android/seed-part-0 ] && [ -f android/seed-part-1 ]; then
+  # Initial signed release is staged in two Git blobs because the API has a request-size limit.
+  # Verify the concatenated APK through the same package/certificate/digest checks below before publishing.
+  cp android/seed.json "$temp/source.json"
+  cat android/seed-part-0 android/seed-part-1 > "$temp/PaperTigerStud.apk"
+  seed=1
+else
+  status=$(curl --silent --show-error --location --proto '=https' --proto-redir '=https' --max-time 30 --max-filesize 65536 --output "$temp/source.json" --write-out '%{http_code}' "$source_manifest") || exit 1
+  if [ "$status" = 404 ]; then echo 'Waiting for the current WordPress plugin to expose its signed Android release manifest.'; exit 0; fi
+  if [ "$status" != 200 ]; then echo "Source status: $status"; exit 1; fi
+fi
 set +e
 python3 - "$temp/source.json" "$source_apk" "$expected_package" "$expected_cert" <<'PY'
 import json,sys,re,os,hashlib
@@ -37,7 +46,7 @@ check=$?
 set -e
 if [ "$check" = 3 ]; then exit 0; fi
 if [ "$check" != 0 ]; then exit "$check"; fi
-curl --fail --silent --show-error --location --proto '=https' --proto-redir '=https' --max-time 180 --max-filesize 52428800 --output "$temp/PaperTigerStud.apk" "$source_apk"
+if [ "$seed" = 0 ]; then curl --fail --silent --show-error --location --proto '=https' --proto-redir '=https' --max-time 180 --max-filesize 52428800 --output "$temp/PaperTigerStud.apk" "$source_apk"; fi
 python3 - "$temp/source.json" "$temp/PaperTigerStud.apk" <<'PY2'
 import json,sys,os,hashlib
 m=json.load(open(sys.argv[1]));p=sys.argv[2]
@@ -65,4 +74,5 @@ PY3
 mkdir -p android
 mv "$temp/PaperTigerStud.apk" android/PaperTigerStud.apk
 mv "$temp/latest.json" android/latest.json
-echo 'Verified release ready to publish atomically.'
+if [ "$seed" = 1 ]; then rm -f android/seed.json android/seed-part-0 android/seed-part-1; fi
+echo 'Verified release ready to publish atomically.' 

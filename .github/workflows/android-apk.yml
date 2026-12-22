@@ -8,6 +8,7 @@ on:
     paths:
       - '.github/workflows/android-apk.yml'
       - 'android/publish.sh'
+      - 'android/seed*'
 permissions:
   contents: write
 concurrency:
@@ -23,7 +24,7 @@ jobs:
         run: bash android/publish.sh
       - name: Publish APK and manifest together
         run: |
-          git add android/PaperTigerStud.apk android/latest.json 2>/dev/null || true
+          git add -A android
           if git diff --cached --quiet; then exit 0; fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
