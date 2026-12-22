@@ -14,7 +14,9 @@ if [ -f android/seed.json ] && [ -f android/seed-part-0 ] && [ -f android/seed-p
   # Verify the concatenated APK through the same package/certificate/digest checks below before publishing. Existing version checks apply to staged releases too.
   cp android/seed.json "$temp/source.json"
   parts=(android/seed-part-0 android/seed-part-1)
-  if [ -f android/seed-part-2 ]; then parts+=(android/seed-part-2); fi
+  for i in 2 3 4 5 6 7; do
+    if [ -f "android/seed-part-$i" ]; then parts+=("android/seed-part-$i"); else break; fi
+  done
   cat "${parts[@]}" > "$temp/PaperTigerStud.apk"
   seed=1
 else
@@ -88,5 +90,5 @@ PY3
 mkdir -p android
 mv "$temp/PaperTigerStud.apk" android/PaperTigerStud.apk
 mv "$temp/latest.json" android/latest.json
-if [ "$seed" = 1 ]; then rm -f android/seed.json android/seed-part-0 android/seed-part-1 android/seed-part-2; fi
+if [ "$seed" = 1 ]; then rm -f android/seed.json android/seed-part-{0,1,2,3,4,5,6,7}; fi
 echo 'Verified release ready to publish atomically.' 
