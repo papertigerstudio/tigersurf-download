@@ -20,6 +20,9 @@ jobs:
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 1
       - name: Verify and mirror current signed WordPress APK
         run: bash android/publish.sh
       - name: Publish APK and manifest together
