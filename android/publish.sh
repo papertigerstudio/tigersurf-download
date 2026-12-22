@@ -9,9 +9,9 @@ readonly expected_package='io.papertigerstudio.tigersurf.offline'
 temp=$(mktemp -d)
 trap 'rm -rf "$temp"' EXIT
 seed=0
-if [ ! -f android/latest.json ] && [ -f android/seed.json ] && [ -f android/seed-part-0 ] && [ -f android/seed-part-1 ]; then
-  # Initial signed release is staged in two Git blobs because the API has a request-size limit.
-  # Verify the concatenated APK through the same package/certificate/digest checks below before publishing.
+if [ -f android/seed.json ] && [ -f android/seed-part-0 ] && [ -f android/seed-part-1 ]; then
+  # A signed release is staged in two Git blobs because the API has a request-size limit.
+  # Verify the concatenated APK through the same package/certificate/digest checks below before publishing. Existing version checks apply to staged releases too.
   cp android/seed.json "$temp/source.json"
   cat android/seed-part-0 android/seed-part-1 > "$temp/PaperTigerStud.apk"
   seed=1
