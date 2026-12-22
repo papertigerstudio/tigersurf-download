@@ -1,0 +1,22 @@
+{
+  "version": "1.10.150",
+  "size": 23041556,
+  "sha256": "8a4122e87f8be2be9dba64d66afc1a22832be5d0126677e3d5d108adcfc65622",
+  "parts": [
+    {
+      "name": "runtime-00.bin",
+      "size": 8388608,
+      "sha256": "e66accc9875627c4e08379ac9b9c8febc530cb358d5d493eb821f15613482986"
+    },
+    {
+      "name": "runtime-01.bin",
+      "size": 8388608,
+      "sha256": "834ee9687205ecef228c37f936ad1f7a0b4c9ab3f3078fbe7e0b8be01287126a"
+    },
+    {
+      "name": "runtime-02.bin",
+      "size": 6264340,
+      "sha256": "ec2f73cc4dc61b455abb800cbce71377bc0c0e8179823734688cb1f49d38ad66"
+    }
+  ]
+}
