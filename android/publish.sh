@@ -58,9 +58,14 @@ if [ -z "$sdk" ]; then echo 'Android SDK unavailable'; exit 1; fi
 bt=$(find "$sdk/build-tools" -maxdepth 2 -type f -name apksigner -print 2>/dev/null | sort -V | tail -1)
 if [ -z "$bt" ]; then sdkmanager 'build-tools;35.0.0'; bt="$sdk/build-tools/35.0.0/apksigner"; fi
 "$bt" verify --verbose --print-certs "$temp/PaperTigerStud.apk" > "$temp/signature.txt"
-actual=$(sed -n 's/^Signer #1 certificate SHA-256 digest: //p' "$temp/signature.txt")
-[ "$actual" = "$expected_cert" ] || { echo 'Signing certificate mismatch'; exit 1; }
-[ "$(grep -c '^Signer #[0-9]* certificate SHA-256 digest:' "$temp/signature.txt")" = 1 ] || { echo 'Unexpected signer count'; exit 1; }
+python3 - "$temp/signature.txt" "$expected_cert" <<'PYSIG'
+import re,sys
+s=open(sys.argv[1],encoding='utf-8-sig').read()
+signers=re.findall(r'^\s*Signer\s*#\d+\s+certificate\s+SHA-256\s+digest\s*:\s*([0-9A-Fa-f:\s]+?)\s*$',s,re.M)
+digests=[re.sub(r'[^0-9a-f]','',v.lower()) for v in signers]
+print('APK verified certificate digest(s):',digests)
+assert digests==[sys.argv[2]],'Signing certificate mismatch or unexpected signer count'
+PYSIG
 "$(dirname "$bt")/aapt2" dump badging "$temp/PaperTigerStud.apk" > "$temp/badging.txt"
 python3 - "$temp/source.json" "$temp/badging.txt" "$github_apk" "$temp/latest.json" <<'PY3'
 import json,sys,re
