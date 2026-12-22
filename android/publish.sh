@@ -16,9 +16,13 @@ if [ -f android/seed.json ] && [ -f android/seed-part-0 ] && [ -f android/seed-p
   cat android/seed-part-0 android/seed-part-1 > "$temp/PaperTigerStud.apk"
   seed=1
 else
-  status=$(curl --silent --show-error --location --proto '=https' --proto-redir '=https' --max-time 30 --max-filesize 65536 --output "$temp/source.json" --write-out '%{http_code}' "$source_manifest") || exit 1
+  set +e
+  status=$(curl --silent --show-error --location --proto '=https' --proto-redir '=https' --max-time 30 --max-filesize 65536 --output "$temp/source.json" --write-out '%{http_code}' "$source_manifest")
+  rc=$?
+  set -e
   if [ "$status" = 404 ]; then echo 'Waiting for the current WordPress plugin to expose its signed Android release manifest.'; exit 0; fi
   if [ "$status" != 200 ]; then echo "Source status: $status"; exit 1; fi
+  if [ "$rc" != 0 ]; then exit "$rc"; fi
 fi
 set +e
 python3 - "$temp/source.json" "$source_apk" "$expected_package" "$expected_cert" <<'PY'
