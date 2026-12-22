@@ -58,12 +58,15 @@ if [ -z "$sdk" ]; then echo 'Android SDK unavailable'; exit 1; fi
 bt=$(find "$sdk/build-tools" -maxdepth 2 -type f -name apksigner -print 2>/dev/null | sort -V | tail -1)
 if [ -z "$bt" ]; then sdkmanager 'build-tools;35.0.0'; bt="$sdk/build-tools/35.0.0/apksigner"; fi
 "$bt" verify --verbose --print-certs "$temp/PaperTigerStud.apk" > "$temp/signature.txt"
-python3 - "$temp/signature.txt" "$expected_cert" <<'PYSIG'
+cat "$temp/signature.txt"
+# Independent signer check from the signed JAR certificate using Android/JDK tools.
+keytool -printcert -jarfile "$temp/PaperTigerStud.apk" > "$temp/jarcert.txt"
+python3 - "$temp/jarcert.txt" "$expected_cert" <<'PYSIG'
 import re,sys
 s=open(sys.argv[1],encoding='utf-8-sig').read()
-signers=re.findall(r'^\s*Signer\s*#\d+\s+certificate\s+SHA-256\s+digest\s*:\s*([0-9A-Fa-f:\s]+?)\s*$',s,re.M)
-digests=[re.sub(r'[^0-9a-f]','',v.lower()) for v in signers]
-print('APK verified certificate digest(s):',digests)
+signers=re.findall(r'^\s*SHA256:\s*([0-9A-Fa-f:]{64,95})\s*$',s,re.M)
+digests=[v.replace(':','').lower() for v in signers]
+print('Verified JAR certificate digest(s):',digests)
 assert digests==[sys.argv[2]],'Signing certificate mismatch or unexpected signer count'
 PYSIG
 "$(dirname "$bt")/aapt2" dump badging "$temp/PaperTigerStud.apk" > "$temp/badging.txt"
