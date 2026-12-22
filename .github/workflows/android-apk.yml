@@ -19,18 +19,33 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
-      - uses: actions/checkout@v4
-        with:
-          ref: main
-          fetch-depth: 1
+      - name: Fetch main with the repository object format
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          auth=$(printf 'x-access-token:%s' "$GH_TOKEN" | base64 -w0)
+          echo "::add-mask::$auth"
+          remote="${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}.git"
+          head=$(git -c "http.extraHeader=Authorization: Basic $auth" ls-remote "$remote" refs/heads/main | cut -f1)
+          if [ "${#head}" = 64 ]; then fmt=sha256; elif [ "${#head}" = 40 ]; then fmt=sha1; else exit 1; fi
+          git init --object-format="$fmt" -b main .
+          git remote add origin "$remote"
+          git -c "http.extraHeader=Authorization: Basic $auth" fetch --depth=1 origin refs/heads/main:refs/remotes/origin/main
+          git checkout -B main refs/remotes/origin/main
       - name: Verify and mirror current signed WordPress APK
         run: bash android/publish.sh
       - name: Publish APK and manifest together
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
+          set -euo pipefail
+          auth=$(printf 'x-access-token:%s' "$GH_TOKEN" | base64 -w0)
+          echo "::add-mask::$auth"
           git add -A android
           if git diff --cached --quiet; then exit 0; fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git commit -m "Publish verified Paper Tiger Stud Android APK"
-          git pull --rebase origin main
-          git push origin HEAD:main
+          git -c "http.extraHeader=Authorization: Basic $auth" pull --rebase origin main
+          git -c "http.extraHeader=Authorization: Basic $auth" push origin HEAD:main
