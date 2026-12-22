@@ -10,10 +10,12 @@ temp=$(mktemp -d)
 trap 'rm -rf "$temp"' EXIT
 seed=0
 if [ -f android/seed.json ] && [ -f android/seed-part-0 ] && [ -f android/seed-part-1 ]; then
-  # A signed release is staged in two Git blobs because the API has a request-size limit.
+  # A signed release is staged in bounded Git blobs because the API has a request-size limit.
   # Verify the concatenated APK through the same package/certificate/digest checks below before publishing. Existing version checks apply to staged releases too.
   cp android/seed.json "$temp/source.json"
-  cat android/seed-part-0 android/seed-part-1 > "$temp/PaperTigerStud.apk"
+  parts=(android/seed-part-0 android/seed-part-1)
+  if [ -f android/seed-part-2 ]; then parts+=(android/seed-part-2); fi
+  cat "${parts[@]}" > "$temp/PaperTigerStud.apk"
   seed=1
 else
   set +e
@@ -86,5 +88,5 @@ PY3
 mkdir -p android
 mv "$temp/PaperTigerStud.apk" android/PaperTigerStud.apk
 mv "$temp/latest.json" android/latest.json
-if [ "$seed" = 1 ]; then rm -f android/seed.json android/seed-part-0 android/seed-part-1; fi
+if [ "$seed" = 1 ]; then rm -f android/seed.json android/seed-part-0 android/seed-part-1 android/seed-part-2; fi
 echo 'Verified release ready to publish atomically.' 

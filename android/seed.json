@@ -1,0 +1,10 @@
+{
+  "apkUrl": "https://papertigerstudio.design/surf/android.apk",
+  "bytes": 26560241,
+  "certificateSha256": "0a5df54f409b1e97248748085db049d1cb7ef9d288b615f1aca6c977dfc24f29",
+  "package": "io.papertigerstudio.tigersurf.offline",
+  "schema": 1,
+  "sha256": "a83a07574fcb7ceb7e26d9027d89ae1122fa4d20f95e4fc48e47a9db58418800",
+  "versionCode": 110156,
+  "versionName": "1.10.156"
+}
