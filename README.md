@@ -1,11 +1,11 @@
-# Tiger Surf for Windows
+# Paper Tiger Stud for Windows and Android
 
-Download: [TigerSurf-portable.exe](https://github.com/papertigerstudio/tigersurf-download/raw/main/TigerSurf-portable.exe) (portable, no install).
+Windows: [TigerSurf-portable.exe](https://github.com/papertigerstudio/tigersurf-download/raw/main/TigerSurf-portable.exe) (portable, no install).
 
-Opens a launcher with PLAY and SCAN FOR AND INSTALL UPDATES, and keeps itself up to date from papertigerstudio.design. Windows SmartScreen may warn on first run: More info, Run anyway.
+Windows launcher 1.10.150 checks the published game manifest at startup, before Play, periodically during play, and on F5. It verifies every downloaded game's file length and SHA-256, stages the complete release before activation, rejects older releases, and retains the last verified game and existing saves. The bundled game runs without a connection. The website must be updated to a newer game version before it can supply newer assets.
 
-Build: 1.10.69
+The Windows wrapper is unsigned, so Windows may display a security warning. Verify the download against [the published version and SHA-256](windows/latest.json).
 
 ## Android
 
-[Android release and update instructions](android/README.md). Android APKs are automatically mirrored from the public signed WordPress release by the Android workflow; Windows is unchanged.
+[Android release and update instructions](android/README.md). Signed APK releases are published and verified through GitHub. Download only from this repository or the official website download button.
