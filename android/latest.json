@@ -1,10 +1,10 @@
 {
   "apkUrl": "https://raw.githubusercontent.com/papertigerstudio/tigersurf-download/main/android/PaperTigerStud.apk",
-  "bytes": 19777186,
+  "bytes": 22361762,
   "certificateSha256": "0a5df54f409b1e97248748085db049d1cb7ef9d288b615f1aca6c977dfc24f29",
   "package": "io.papertigerstudio.tigersurf.offline",
   "schema": 1,
-  "sha256": "839ff3adea996c5671af7f16322be68fa6218b7d3823f48e7f210a890d351048",
-  "versionCode": 110149,
-  "versionName": "1.10.149"
+  "sha256": "4a26538e24db3a4a51989ad996e90ed131985994a27ddde9844e702eca5be9c2",
+  "versionCode": 110150,
+  "versionName": "1.10.150"
 }
