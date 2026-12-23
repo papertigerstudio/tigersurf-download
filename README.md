@@ -1,4 +1,4 @@
-# Paper Tiger Stud for Windows and Android
+# Paper Tiger Stud for Windows
 
 Windows: [TigerSurf-portable.exe](https://github.com/papertigerstudio/tigersurf-download/raw/main/TigerSurf-portable.exe) (portable, no install).
 
@@ -8,4 +8,4 @@ The Windows wrapper is unsigned, so Windows may display a security warning. Veri
 
 ## Android
 
-[Android release and update instructions](android/README.md). Signed APK releases are published and verified through GitHub. Download only from this repository or the official website download button.
+Public Android downloads are temporarily paused. The Windows release remains available.
