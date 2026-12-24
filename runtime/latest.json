@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "version": "1.10.167",
-  "githubCommit": "866d4fd51a08ad1377bd48c755ab44efa3093949574f2bf95f9290266fe01e99",
-  "releaseSha256": "b388c1a062d129a1a5002d049fc111ae4f648c5dfd5b71494c36f0ca7e2c1169"
+  "version": "1.10.168",
+  "githubCommit": "bea9a7e1ae0d3ee1612793ca57619740e6d3050bd158b187e10fd94b1f936fb0",
+  "releaseSha256": "2ee07831b52d730a021efccc57af785f3050aa51e8c2b4dbc72ad74345c15a64"
 }
